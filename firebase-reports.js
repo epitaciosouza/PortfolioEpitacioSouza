@@ -88,6 +88,16 @@ window.portfolioSaveReport = async (key, dataUrl) => {
   tx.set(target,{parts:pieces.length,updatedAt:new Date().toISOString()});
  });
 };
+window.portfolioRemoveReport = async key => {
+ if(!auth.currentUser || auth.currentUser.uid !== ADMIN_UID)throw new Error('Apenas DUT8 pode remover imagens.');
+ const target=doc(reports,key);
+ await runTransaction(db,async tx=>{
+  const old=await tx.get(target);if(!old.exists())return;
+  const previous=old.data().parts;if(!Number.isInteger(previous)||previous<0||previous>20)throw new Error('O report existente está em formato inválido.');
+  for(let index=0;index<previous;index++)tx.delete(doc(target,'chunks',String(index)));
+  tx.set(target,{parts:0,updatedAt:new Date().toISOString()});
+ });
+};
 window.portfolioLoadReport = async key => {
  if(!auth.currentUser || ![ADMIN_UID,VISITOR_UID].includes(auth.currentUser.uid))throw new Error('Entre no portfólio para visualizar.');
  const target=doc(reports,key),snapshot=await getDocFromServer(target);
@@ -121,7 +131,7 @@ onAuthStateChanged(auth, async user => {
       } catch { console.warn('Não foi possível sincronizar a foto local. Selecione-a novamente.'); }
       if (thisGeneration !== generation) return;
     }
-    reportUnsubscribe=onSnapshot(reports, snap=>{if(thisGeneration===generation)window.portfolioApplyReports(snap.docs.map(item=>item.id));},()=>console.error('Falha ao carregar reports.'));
+    reportUnsubscribe=onSnapshot(reports, snap=>{if(thisGeneration===generation)window.portfolioApplyReports(snap.docs.filter(item=>Number.isInteger(item.data().parts)&&item.data().parts>0).map(item=>item.id));},()=>console.error('Falha ao carregar reports.'));
     actions.hidden = !window.portfolioIsAdmin;
     document.getElementById('profilePhoto').disabled = !window.portfolioIsAdmin;
     document.body.classList.add('signed-in'); gate.hidden = true; logout.hidden = false;
