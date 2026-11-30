@@ -479,10 +479,11 @@ function render(){
     if(description&&!descriptions.has(norm(description)))descriptions.set(norm(description),description);
    }
   }
-  $('equipmentTotal').textContent=equipment.size;
+  const equipmentQuantity=entry=>entry.unit?entry.unit.split(' / ').filter(Boolean).length:1;
+  $('equipmentTotal').textContent=[...equipment.values()].reduce((sum,entry)=>sum+equipmentQuantity(entry),0);
   const counts=[['filtro','Filtros'],['casco e tubo','Casco e Tubo'],['hvacs','HVACs']];
   $('equipmentCounts').innerHTML=counts.map(([key,label])=>{
-   const total=[...equipment.values()].filter(entry=>entry.types.has(key)).length;
+   const total=[...equipment.values()].filter(entry=>entry.types.has(key)).reduce((sum,entry)=>sum+equipmentQuantity(entry),0);
    return '<button type="button" class="card equipment-filter" data-equipment-type="'+esc(key)+'" aria-pressed="'+String($('equipmentType').value===key)+'"><span>'+label+'</span><strong>'+total+'</strong></button>';
   }).join('');
   const select=$('equipmentType');
