@@ -458,12 +458,13 @@ function render(){
   const equipment=new Map();
   const types=new Map();
   for(const project of data){
-   if(project.archivedFromPreviousUpload)continue;
+   if(project.archivedFromPreviousUpload||!ownedByEpitacio(project.imported?.owner))continue;
    const tag=String(project.tag||'').trim().toUpperCase();
    if(!tag)continue;
-   const unit=platformCode(project.unit),tagKey=unit+'|'+tag.replace(/[\s‐‑–—]+/g,character=>character.trim()?'-':'').replace(/-/g,'');
+   const unit=platformCode(project.unit),tagKey=tag.replace(/[\s‐‑–—-]+/g,'');
    if(!equipment.has(tagKey))equipment.set(tagKey,{unit,tag,descriptions:new Map(),typeNames:new Map(),types:new Set(),modules:new Set()});
    const entry=equipment.get(tagKey);
+   if(unit&&!entry.unit.split(' / ').includes(unit))entry.unit=entry.unit?entry.unit+' / '+unit:unit;
    const descriptions=entry.descriptions;
    if(project.imported?.module)entry.modules.add(String(project.imported.module).trim());
    const type=/^P\s*[-‐‑–—]?\s*AC/i.test(tag)?'hvacs':tag.startsWith('F')?'filtro':tag.startsWith('P')?'casco e tubo':equipmentTypeKey(project.imported?.type);
