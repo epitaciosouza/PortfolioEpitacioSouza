@@ -426,7 +426,7 @@ function renderGdu(projects){
      const title=fmt(v.start)+' a '+fmt(v.end)+' · '+days+(days===1?' dia':' dias');
      return '<button class="gdu-mark" data-open="'+esc(p.id)+'" type="button" style="top:'+(level*34)+'px;left:clamp(0px, '+left+'%, calc(100% - 46px));width:46px" aria-label="'+esc(p.unit+' '+p.tag+' · '+title)+'"><span class="gdu-bar"></span><span class="gdu-tooltip"><b>Período</b><br>'+esc(fmt(v.start))+' a '+esc(fmt(v.end))+'<br>'+days+(days===1?' dia':' dias')+'</span></button>';
     }).join('');
-    const note=pending.length?'Datas pendentes':matches.length?'':'Sem registro';
+    const note=pending.length?'Datas pendentes':'';
     return '<div class="gdu-gantt-row gdu-'+esc(unit)+'"><span><b>'+esc(unit.replace('P','P-'))+'</b><small class="tag">FT-UT-1233001-03'+suffix+'</small></span><span class="gdu-track" style="height:'+Math.max(30,occupied.length*34)+'px">'+marks+(note?'<span class="gdu-lane-note">'+note+'</span>':'')+'</span></div>';
    }).join('')+'</div>';
   }else content='<div class="empty">Nenhuma troca com início e término válidos para o Gantt.</div>';
