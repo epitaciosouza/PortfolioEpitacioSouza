@@ -845,4 +845,4 @@ $('profileImageFile').onchange=async event=>{
  }catch(err){alert('Não foi possível salvar a foto: '+(err.message||'verifique a imagem e a conexão.'))}
 };
 window.portfolioApplyCloud=records=>{data=records.filter(p=>!p.example).map(p=>p.imported?.sourceTab&&typeof p.imported.maturity==='string'?{...p,status:contractorStatus(p.imported.maturity)}:p);render()};
-</script><script type="module" src="./firebase-reports.js?v=20261129-remover"></script></body></html>
+</script><script type="module" src="./firebase-reports-compact.js?v=20261129"></script></body></html>
