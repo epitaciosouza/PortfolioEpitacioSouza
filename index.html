@@ -558,7 +558,7 @@ if(overview){
  }).join('');
  chart.innerHTML='<div class="cardhead"><h2>Projetos por Status'+(selectedEquipmentType?' · '+selectedEquipmentType:'')+'</h2></div><div class="status-bars">'+bars+'</div>';
 }
-$('metrics').innerHTML=[['Total de Projetos',portfolio.length,'layers','#e7eff5','#476982',''],['Em Execução',nums[1],'tools','#def3ec','#148571',1],['Em Planejamento',nums[0],'cal','#e8effb','#3d6bb0',0],['Planejar',nums[4],'cal','#fff9d8','#8a7315',4],['Concluídos',nums[2],'check','#edf0f4','#47586a',2],['Paralisados',nums[3],'tools','#fff0d4','#a76a16',3]].map(([s,n,i,b,c,f])=>'<button class="metric" '+(overview?'disabled ':'')+'data-filter="'+f+'"><span><label>'+s+'</label><strong>'+String(n).padStart(2,'0')+'</strong></span><span class="icon" style="background:'+b+';color:'+c+'">'+icon(i)+'</span></button>').join('');document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{$('stage').value=b.dataset.filter;nav('projects')});
+$('metrics').innerHTML=[['Total de Projetos',portfolio.length,'layers','#e7eff5','#476982',''],['Em Execução',nums[1],'tools','#def3ec','#148571',1],['Paralisados',nums[3],'tools','#fff0d4','#a76a16',3],['Em Planejamento',nums[0],'cal','#e8effb','#3d6bb0',0],['Planejar',nums[4],'cal','#fff9d8','#8a7315',4],['Concluídos',nums[2],'check','#edf0f4','#47586a',2]].map(([s,n,i,b,c,f])=>'<button class="metric" '+(overview?'disabled ':'')+'data-filter="'+f+'"><span><label>'+s+'</label><strong>'+String(n).padStart(2,'0')+'</strong></span><span class="icon" style="background:'+b+';color:'+c+'">'+icon(i)+'</span></button>').join('');document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{$('stage').value=b.dataset.filter;nav('projects')});
 let list=portfolio.filter(p=>(!$('platform').value||p.unit===$('platform').value)&&(!$('stage').value||p.status===+$('stage').value)&&(p.name+' '+p.tag+' '+(p.imported?.order||'')).toLocaleLowerCase().includes($('query').value.trim().toLocaleLowerCase()));const visible=list.sort((a,b)=>{
  const byColumn=compareColumn('projects',a,b);
  if(byColumn)return byColumn;
@@ -718,14 +718,19 @@ async function chooseWorkbook(file) {
   const otherManagement = new Set();
   const counts = [0,0,0,0,0];
   let duplicates = 0;
-  for (const tab of [...sourceTabs,'OCYAN']) {
+  for (const tab of [...sourceTabs,'OCYAN','DEFINIR EMPRESA']) {
    const book = await readCompleted(file, tab);
-   if (!book&&tab==='OCYAN') continue;
+   if (!book&&(tab==='OCYAN'||tab==='DEFINIR EMPRESA')) continue;
    if (!book) throw Error('Aba obrigatória ausente ou vazia: '+tab);
    const completed = tab === 'Concluídos';
    const columns = completed ? {...completedColumns,ss:'O',comments:'X',ssClosure:'F',omClosure:'G'} :
     {...contractorColumns,owner:'P',ss:'H',material:'N',maturity:'O',comments:'Q',contractorComments:'R',start:'S',end:'T'};
    const header = completed ? 1 : 5;
+   if(tab==='DEFINIR EMPRESA'){
+    const row=book.rows.find(item=>item.num===header)?.values||{};
+    const expected=[['A',/^(plat|plataforma|unidade|uep)$/],['F',/^tag/],['O',/^maturidade/],['P',/^responsavel/]];
+    if(expected.some(([column,pattern])=>!pattern.test(norm(row[column]))))throw Error('A aba DEFINIR EMPRESA tem colunas diferentes das demais abas. Não foi possível importá-la com segurança.');
+   }
    for (const {num,values} of book.rows) {
     if (num<=header) continue;
     const v = Object.fromEntries(Object.entries(columns).map(([field,col])=>[field,String(values[col]??'').trim()]));
