@@ -458,10 +458,10 @@ function render(){
   const equipment=new Map();
   const types=new Map();
   for(const project of data){
-   if(project.archivedFromPreviousUpload||!ownedByEpitacio(project.imported?.owner))continue;
+   if(project.archivedFromPreviousUpload||project.imported?.sourceTab!=='TAGs'||!ownedByEpitacio(project.imported?.owner))continue;
    const tag=String(project.tag||'').trim().toUpperCase();
    if(!tag)continue;
-   const unit=platformCode(project.unit),tagKey=tag.replace(/[\s‐‑–—-]+/g,'');
+   const unit='P66 / P67 / P69',tagKey=tag.replace(/[\s‐‑–—-]+/g,'');
    if(!equipment.has(tagKey))equipment.set(tagKey,{unit,tag,descriptions:new Map(),typeNames:new Map(),types:new Set(),modules:new Set()});
    const entry=equipment.get(tagKey);
    if(unit&&!entry.unit.split(' / ').includes(unit))entry.unit=entry.unit?entry.unit+' / '+unit:unit;
@@ -763,6 +763,16 @@ async function chooseWorkbook(file) {
     incoming.set(identity,{v,status,tab,outsideManagement});
     if(tab!=='OCYAN'&&!outsideManagement)counts[status]++;
    }
+  }
+  const tagsBook=await readCompleted(file,'TAGs');
+  if(!tagsBook)throw Error('A aba TAGs está ausente ou vazia.');
+  const tagsHeader=tagsBook.rows.find(r=>r.num===1)?.values||{};
+  if(norm(tagsHeader.A)!=='tag'||!norm(tagsHeader.E).startsWith('responsavel'))throw Error('A aba TAGs não possui os cabeçalhos esperados.');
+  for(const {num,values} of tagsBook.rows){
+   if(num<=1||!values.A||!ownedByEpitacio(values.E))continue;
+   const v={tag:String(values.A).trim(),type:String(values.B||'').trim(),equipment:String(values.C||'').trim(),module:String(values.D||'').trim(),owner:String(values.E).trim(),unit:'',sourceTab:'TAGs'};
+   const identity='TAGS:'+norm(v.tag).replace(/ /g,'');
+   if(!incoming.has(identity))incoming.set(identity,{v,status:4,tab:'TAGs',equipmentOnly:true});
   }
   if (!incoming.size&&!otherManagement.size) throw Error('Nenhuma atividade elegível para Epitácio foi encontrada.');
   const previous=structuredClone(data.filter(p=>!p.example));
