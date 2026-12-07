@@ -443,7 +443,7 @@ function render(){
  crumbBar.insertBefore(platformGroup,document.querySelector('.global-actions'));
  $('platformQuick').classList.toggle('hide',view==='equipment');
  $('platformQuick').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(quickPlatforms.has(button.dataset.unit))));
- const eligibleProjects=reconciledProjects(data.filter(p=>!p.archivedFromPreviousUpload&&!p.otherManagement&&!legacyOtherManagement.has(p.sourceKey)));
+ const eligibleProjects=reconciledProjects(data.filter(p=>!p.archivedFromPreviousUpload&&((!p.otherManagement&&!legacyOtherManagement.has(p.sourceKey))||(p.status===2&&!p.equipmentOnly&&ownedByEpitacio(p.imported?.owner)))));
  $('layout').closest('.portfolio-scroll').classList.toggle('projects-view',view==='projects');
  $('layout').closest('.portfolio-scroll').classList.toggle('overview-view',view==='overview');
  const activeProjects=eligibleProjects.filter(p=>(quickPlatforms.size?quickPlatforms:dashboardPlatforms).has(platformCode(p.unit))&&p.imported?.sourceTab!=='OCYAN'&&!p.sourceKey?.startsWith('OCYAN:'));const equipmentList=$('equipmentList');
@@ -734,6 +734,7 @@ async function chooseWorkbook(file) {
    for (const {num,values} of book.rows) {
     if (num<=header) continue;
     const v = Object.fromEntries(Object.entries(columns).map(([field,col])=>[field,String(values[col]??'').trim()]));
+    if(tab==='DEFINIR EMPRESA'&&norm(v.maturity)!=='em planejamento')continue;
     if(!ownedByEpitacio(values[columns.owner])){
      if(!v.tag)continue;
      const equipment={unit:v.unit,tag:v.tag,module:v.module,type:v.type,equipment:v.equipment,sourceTab:tab};
@@ -749,7 +750,7 @@ async function chooseWorkbook(file) {
      v.omClosure=closureState(v.omClosure,book.epoch);
     }
     const maturity = norm(v.maturity);
-    const outsideManagement=completed&&[v.start,v.end].some(date=>/^n\s*\/\s*a$/i.test(date));
+    const outsideManagement=false;
     if(!completed)v.datesBlank=!v.start&&!v.end;
     v.start=excelDate(v.start,book.epoch);
     v.end=excelDate(v.end,book.epoch);
