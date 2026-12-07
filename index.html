@@ -464,7 +464,7 @@ function render(){
    const unit='P66 / P67 / P69',tagKey=tag.replace(/[\s‐‑–—-]+/g,'');
    if(!equipment.has(tagKey))equipment.set(tagKey,{unit,tag,descriptions:new Map(),typeNames:new Map(),types:new Set(),modules:new Set()});
    const entry=equipment.get(tagKey);
-   if(unit&&!entry.unit.split(' / ').includes(unit))entry.unit=entry.unit?entry.unit+' / '+unit:unit;
+
    const descriptions=entry.descriptions;
    if(project.imported?.module)entry.modules.add(String(project.imported.module).trim());
    const type=/^P\s*[-‐‑–—]?\s*AC/i.test(tag)?'hvacs':tag.startsWith('F')?'filtro':tag.startsWith('P')?'casco e tubo':equipmentTypeKey(project.imported?.type);
